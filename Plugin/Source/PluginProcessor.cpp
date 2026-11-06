@@ -1,122 +1,47 @@
-/*
-  ==============================================================================
-
-    This file contains the basic framework code for a JUCE plugin processor.
-
-  ==============================================================================
-*/
-
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-//==============================================================================
-VocalSynthAudioProcessor::VocalSynthAudioProcessor() : AudioProcessor (BusesProperties()
+
+
+VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
                                                 // Define plugin as stereo
                                                 .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                                                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    // apvts.state.addListener(this);
+    // createPrograms();
+    // setCurrentProgram(0);
 }
 
-VocalSynthAudioProcessor::~VocalSynthAudioProcessor()
+VocalSynthProcessor::~VocalSynthProcessor()
 {
+    // apvts.state.removeListener(this);
 }
 
-//==============================================================================
-const juce::String VocalSynthAudioProcessor::getName() const { return "VocalSynth"; }
-double VocalSynthAudioProcessor::getTailLengthSeconds() const { return 0.0; }
 
-bool VocalSynthAudioProcessor::acceptsMidi() const
-{
-   #if JucePlugin_WantsMidiInput
-    return true;
-   #else
-    return false;
-   #endif
-}
 
-bool VocalSynthAudioProcessor::producesMidi() const
-{
-   #if JucePlugin_ProducesMidiOutput
-    return true;
-   #else
-    return false;
-   #endif
-}
+// * ---- Audio Processing ---- * //
 
-bool VocalSynthAudioProcessor::isMidiEffect() const
+void VocalSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-   #if JucePlugin_IsMidiEffect
-    return true;
-   #else
-    return false;
-   #endif
-}
+    // to-do!!!
 
-int VocalSynthAudioProcessor::getNumPrograms()
-{
-    return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
-                // so this should be at least 1, even if you're not really implementing programs.
-}
-
-int VocalSynthAudioProcessor::getCurrentProgram()
-{
-    return 0;
-}
-
-void VocalSynthAudioProcessor::setCurrentProgram (int index)
-{
-}
-
-const juce::String VocalSynthAudioProcessor::getProgramName (int index)
-{
-    return {};
-}
-
-void VocalSynthAudioProcessor::changeProgramName (int index, const juce::String& newName)
-{
-}
-
-//==============================================================================
-void VocalSynthAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
-{
     // Use this method as the place to do any pre-playback
     // initialisation that you need..
 }
 
-void VocalSynthAudioProcessor::releaseResources()
+void VocalSynthProcessor::releaseResources()
 {
+    // to-do!!!
+
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
 }
 
-#ifndef JucePlugin_PreferredChannelConfigurations
-bool VocalSynthAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
-  #if JucePlugin_IsMidiEffect
-    juce::ignoreUnused (layouts);
-    return true;
-  #else
-    // This is the place where you check if the layout is supported.
-    // In this template code we only support mono or stereo.
-    // Some plugin hosts, such as certain GarageBand versions, will only
-    // load plugins that support stereo bus layouts.
-    if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::mono()
-     && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
-        return false;
+    // to-do!!!
 
-    // This checks if the input layout matches the output layout
-   #if ! JucePlugin_IsSynth
-    if (layouts.getMainOutputChannelSet() != layouts.getMainInputChannelSet())
-        return false;
-   #endif
-
-    return true;
-  #endif
-}
-#endif
-
-void VocalSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
-{
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
@@ -144,34 +69,88 @@ void VocalSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     }
 }
 
-//==============================================================================
-bool VocalSynthAudioProcessor::hasEditor() const
+
+
+// * ------- MIDI ------- * //
+
+bool VocalSynthProcessor::acceptsMidi() const { return true; }
+bool VocalSynthProcessor::producesMidi() const { return false; }
+bool VocalSynthProcessor::isMidiEffect() const { return false; }
+
+
+
+// * ------- GUI ------- * //
+
+juce::AudioProcessorEditor* VocalSynthProcessor::createEditor()
 {
-    return true; // (change this to false if you choose to not supply an editor)
+    return new VocalSynthEditor (*this);
 }
 
-juce::AudioProcessorEditor* VocalSynthAudioProcessor::createEditor()
+bool VocalSynthProcessor::hasEditor() const { return true; }
+
+
+
+// * ------- Preset Management ------- * //
+
+int VocalSynthProcessor::getNumPrograms()
 {
-    return new VocalSynthAudioProcessorEditor (*this);
+    // to-do!!!!
+
+    return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
+                // so this should be at least 1, even if you're not really implementing programs.
 }
 
-//==============================================================================
-void VocalSynthAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+int VocalSynthProcessor::getCurrentProgram()
 {
+    return 0;
+    // return currentProgram;
+}
+
+void VocalSynthProcessor::setCurrentProgram (int index)
+{
+    // to-do!!!
+}
+
+const juce::String VocalSynthProcessor::getProgramName (int index)
+{
+    // to-do!!!!
+    return {};
+}
+
+void VocalSynthProcessor::changeProgramName (int index, const juce::String& newName)
+{
+    // do nothing for now
+    juce::ignoreUnused(index, newName);
+}
+
+
+
+// * ------ General ------ * //
+
+// Creates plugin
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VocalSynthProcessor(); }
+
+const juce::String VocalSynthProcessor::getName() const { return "VocalSynth"; }
+double VocalSynthProcessor::getTailLengthSeconds() const { return 0.0; }
+
+void VocalSynthProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    // to-do!!!
+
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
 }
 
-void VocalSynthAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+void VocalSynthProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
+    // to-do!!!!
+
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
 }
 
-//==============================================================================
-// This creates new instances of the plugin..
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+bool VocalSynthProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
-    return new VocalSynthAudioProcessor();
+    return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
 }
