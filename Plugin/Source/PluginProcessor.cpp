@@ -9,8 +9,8 @@ VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
                                                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
     // apvts.state.addListener(this);
-    // createPrograms();
-    // setCurrentProgram(0);
+    createPrograms();
+    setCurrentProgram(0);
 }
 
 VocalSynthProcessor::~VocalSynthProcessor()
@@ -92,34 +92,39 @@ bool VocalSynthProcessor::hasEditor() const { return true; }
 
 // * ------- Preset Management ------- * //
 
+void VocalSynthProcessor::createPrograms() 
+{
+    presets.emplace_back(Preset("Default", 1.f, -1.f, -1.f));
+}
+
 int VocalSynthProcessor::getNumPrograms()
 {
-    // to-do!!!!
-
-    return 1;   // NB: some hosts don't cope very well if you tell them there are 0 programs,
-                // so this should be at least 1, even if you're not really implementing programs.
+    return int(presets.size());
 }
 
 int VocalSynthProcessor::getCurrentProgram()
 {
-    return 0;
-    // return currentProgram;
+    return currentProgram;
 }
 
 void VocalSynthProcessor::setCurrentProgram (int index)
 {
-    // to-do!!!
+    // Under construction...
+
+    // not validanting index because if bad value can
+    // only be provided by the programmer, so it should break
+    currentProgram = index;
+
 }
 
 const juce::String VocalSynthProcessor::getProgramName (int index)
 {
-    // to-do!!!!
-    return {};
+    return {presets[index].name};
 }
 
 void VocalSynthProcessor::changeProgramName (int index, const juce::String& newName)
 {
-    // do nothing for now
+    // this plugin won't allow that
     juce::ignoreUnused(index, newName);
 }
 

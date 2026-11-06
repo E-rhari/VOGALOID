@@ -18,6 +18,8 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "../JuceLibraryCode/JuceHeader.h"
 
+#include "Preset.h"
+
 
 class VocalSynthProcessor  : public juce::AudioProcessor //, private juce::ValueTree::Listener
 {
@@ -62,17 +64,26 @@ private:
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalSynthProcessor)
 
-    // * Parameter Management * // 
-    // Waiting to be implemented...
+    // * Parameter and Presets * // 
+    // Juce calls 'presets' 'programs' for some reason, so this code treats those as synonyms
+    
+    // Under construction...
+
+    juce::AudioParameterFloat* gainParam;       // amplitude multiplier
+    juce::AudioParameterFloat* formant1Param;   // first formant
+    juce::AudioParameterFloat* formant2Param;   // second formant
+
+    std::vector<Preset> presets;
+    int currentProgram;
+
+    void createPrograms();
 
     // juce::AudioProcessorValueTreeState apvts {*this, nullptr, "Parameters", createParameterLayout() };
     // juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
-    // int currentProgram;
     // std::atomic<bool> parametersChanged { false };    
 
     // void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override;
-    // void createPrograms();
 
     // template<typename T>
     // inline static void castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination);
