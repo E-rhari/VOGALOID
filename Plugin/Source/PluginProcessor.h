@@ -21,7 +21,7 @@
 #include "Preset.h"
 
 
-class VocalSynthProcessor  : public juce::AudioProcessor //, private juce::ValueTree::Listener
+class VocalSynthProcessor  : public juce::AudioProcessor , private juce::ValueTree::Listener
 {
 public:
     VocalSynthProcessor();
@@ -56,35 +56,66 @@ public:
     
     const juce::String getName() const override;
     void getStateInformation (juce::MemoryBlock& destData) override;
+    double getTailLengthSeconds() const override;
+
+    // * Paremeter State * //
+
     void setStateInformation (const void* data, int sizeInBytes) override;
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
-    double getTailLengthSeconds() const override;
     
 private:
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalSynthProcessor)
 
-    // * Parameter and Presets * // 
+    // * Preset Management * // 
     // Juce calls 'presets' 'programs' for some reason, so this code treats those as synonyms
     
-    // Under construction...
+    std::vector<Preset> presets;
+    int currentProgram;
+    
+    void createPrograms();
+
+    // * Parameters * //
+    
+    const long unsigned int NUM_PARAMS = 3;
 
     juce::AudioParameterFloat* gainParam;       // amplitude multiplier
     juce::AudioParameterFloat* formant1Param;   // first formant
     juce::AudioParameterFloat* formant2Param;   // second formant
 
-    std::vector<Preset> presets;
-    int currentProgram;
+    float gain;
+    float formant1;
+    float formant2;
 
-    void createPrograms();
+    juce::AudioProcessorValueTreeState apvts {*this, nullptr, "Parameters", createParameterLayout() };
+    juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
-    // juce::AudioProcessorValueTreeState apvts {*this, nullptr, "Parameters", createParameterLayout() };
-    // juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    juce::LinearSmoothedValue<float> smoother;
+
+    void updateParam();
 
     // std::atomic<bool> parametersChanged { false };    
-
     // void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override;
 
-    // template<typename T>
-    // inline static void castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination);
+    template<typename T>
+    inline static void castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination);
   };
+
+
+  namespace ParamID {
+    // Defines a model to instantiate ParaterIDs
+    #define PARAMETER_ID(str) const juce::ParameterID str(#str, 1);
+
+    // Initiates all parameters IDs
+    PARAMETER_ID(gain)
+    PARAMETER_ID(f1)
+    PARAMETER_ID(f2)
+    
+    // Undefines model so it won't be used unproperly outside the namespace
+    #undef PARAMETER_ID
+
+
+    extern std::vector<juce::ParameterID> harmonicGains;
+    
+    void populateHarmonicGainsID(size_t size);
+}

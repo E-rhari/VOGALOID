@@ -2,20 +2,24 @@
 #include "PluginEditor.h"
 
 
-
 VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
                                                 // Define plugin as stereo
                                                 .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                                                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
-    // apvts.state.addListener(this);
+    castParameter(apvts, ParamID::gain, gainParam);
+    castParameter(apvts, ParamID::f1,   formant1Param);
+    castParameter(apvts, ParamID::f2,   formant2Param);
+    
+    apvts.state.addListener(this);
+
     createPrograms();
     setCurrentProgram(0);
 }
 
 VocalSynthProcessor::~VocalSynthProcessor()
 {
-    // apvts.state.removeListener(this);
+    apvts.state.removeListener(this);
 }
 
 
@@ -83,7 +87,7 @@ bool VocalSynthProcessor::isMidiEffect() const { return false; }
 
 juce::AudioProcessorEditor* VocalSynthProcessor::createEditor()
 {
-    return new VocalSynthEditor (*this);
+    return new VocalSynthEditor (*this, apvts);
 }
 
 bool VocalSynthProcessor::hasEditor() const { return true; }
@@ -129,6 +133,66 @@ void VocalSynthProcessor::changeProgramName (int index, const juce::String& newN
 }
 
 
+// * ---- Parameters ---- * //
+
+juce::AudioProcessorValueTreeState::ParameterLayout VocalSynthProcessor::createParameterLayout()
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout layout;
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        ParamID::gain,
+        "Gain",
+        juce::NormalisableRange(0.f, 2.f),
+        1.0f
+    ));
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        ParamID::f1,
+        "Formant 1",
+        juce::NormalisableRange(250.f, 2500.f), // probably should take a look into this range
+        500.0f  // random value
+    ));
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        ParamID::f2,
+        "Formant 2",
+        juce::NormalisableRange(250.f, 2500.f), // probably should take a look into this range
+        750.0f  //random value
+    ));
+
+    return layout;
+}
+
+
+// Updates parameters according to the apvts values - AUDIO THREAD!!!
+void VocalSynthProcessor::updateParam() {
+    smoother.setCurrentAndTargetValue(gainParam->get()); // look into this for the formants!
+
+    gain = gainParam->get();
+    formant1 = formant1Param->get();
+    formant2 = formant2Param->get();
+}
+
+
+void VocalSynthProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    copyXmlToBinary(*apvts.copyState().createXml(), destData);
+}
+
+void VocalSynthProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
+
+    if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
+        apvts.replaceState(juce::ValueTree::fromXml(*xml));
+        // parametersChanged.store(true);
+    }
+}
+
+template<typename T>
+void VocalSynthProcessor::castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination)
+{
+    destination = dynamic_cast<T>(apvts.getParameter(id.getParamID())); // T is infered
+    jassert(destination); // Debug only
+}
 
 // * ------ General ------ * //
 
@@ -138,22 +202,6 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VocalSynth
 const juce::String VocalSynthProcessor::getName() const { return "VocalSynth"; }
 double VocalSynthProcessor::getTailLengthSeconds() const { return 0.0; }
 
-void VocalSynthProcessor::getStateInformation (juce::MemoryBlock& destData)
-{
-    // to-do!!!
-
-    // You should use this method to store your parameters in the memory block.
-    // You could do that either as raw data, or use the XML or ValueTree classes
-    // as intermediaries to make it easy to save and load complex data.
-}
-
-void VocalSynthProcessor::setStateInformation (const void* data, int sizeInBytes)
-{
-    // to-do!!!!
-
-    // You should use this method to restore your parameters from this memory block,
-    // whose contents will have been created by the getStateInformation() call.
-}
 
 bool VocalSynthProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
