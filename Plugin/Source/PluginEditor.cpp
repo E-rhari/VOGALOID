@@ -2,12 +2,24 @@
 #include "PluginEditor.h"
 
 
-VocalSynthEditor::VocalSynthEditor (VocalSynthProcessor& p)
-    : AudioProcessorEditor (&p), audioProcessor (p)
+VocalSynthEditor::VocalSynthEditor (VocalSynthProcessor& processor_, juce::AudioProcessorValueTreeState& apvts_)
+    : AudioProcessorEditor (&processor_), audioProcessor (processor_), apvts(apvts_)
 {
-    // Make sure that before the constructor has finished, you've set the
-    // editor's size to whatever you need it to be.
     setSize (400, 300);
+    setResizable(true, false);
+
+    // Sliders
+    addAndMakeVisible(gainSlider);
+    addAndMakeVisible(formant1Slider);
+    addAndMakeVisible(formant2Slider);
+
+    gainSlider.setRange(50, 5000);
+    formant1Slider.setRange(250, 2500);
+    formant2Slider.setRange(250, 2500);
+
+    gainAttachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::gain.getParamID(), gainSlider));
+    formant1Attachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::f1.getParamID(), formant1Slider));
+    formant2Attachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::f2.getParamID(), formant2Slider));
 }
 
 VocalSynthEditor::~VocalSynthEditor()
@@ -17,16 +29,18 @@ VocalSynthEditor::~VocalSynthEditor()
 
 void VocalSynthEditor::paint (juce::Graphics& g)
 {
-    // (Our component is opaque, so we must completely fill the background with a solid colour)
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
-
     g.setColour (juce::Colours::white);
-    g.setFont (juce::FontOptions (15.0f));
-    g.drawFittedText ("Hello World!", getLocalBounds(), juce::Justification::centred, 1);
+    g.setFont (15.0f);
 }
 
 void VocalSynthEditor::resized()
 {
-    // This is generally where you'll want to lay out the positions of any
-    // subcomponents in your editor..
+    float border = 30;
+    float windowWidth = getWidth();
+
+    gainSlider.setBounds(border, 140, windowWidth - 2*border, 20);
+    formant1Slider.setBounds(border, 180, windowWidth - 2*border, 20);
+    formant2Slider.setBounds(border, 220, windowWidth - 2*border, 20);
+
 }
