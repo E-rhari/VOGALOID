@@ -32,12 +32,17 @@ public:
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     void releaseResources() override;
+
+    void render(juce::AudioBuffer<float>& buffer, int sampleCount, int bufferOffset);
     
     // * MIDI * //
     
     bool acceptsMidi() const override;
     bool producesMidi() const override;
     bool isMidiEffect() const override;
+
+    void splitBufferByEvents(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages);
+    void handleMidi(uint8_t data0, uint8_t data1, uint8_t data2);
 
     // * GUI * //
 
