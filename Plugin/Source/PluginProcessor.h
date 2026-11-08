@@ -48,36 +48,35 @@ public:
     
     int getNumPrograms() override;
     int getCurrentProgram() override;
-    void setCurrentProgram (int index) override;
+    void setCurrentProgram(int index) override;
     const juce::String getProgramName (int index) override;
     void changeProgramName (int index, const juce::String& newName) override;
-    
-    // * General * //
-    
-    const juce::String getName() const override;
-    void getStateInformation (juce::MemoryBlock& destData) override;
-    double getTailLengthSeconds() const override;
 
     // * Paremeter State * //
 
     void setStateInformation (const void* data, int sizeInBytes) override;
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     
+    // * General * //
+    
+    const juce::String getName() const override;
+    void getStateInformation (juce::MemoryBlock& destData) override;
+    double getTailLengthSeconds() const override;
+    
 private:
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalSynthProcessor)
 
     // * Preset Management * // 
-    // Juce calls 'presets' 'programs' for some reason, so this code treats those as synonyms
     
-    std::vector<Preset> presets;
+    std::vector<Preset> presets {};
     int currentProgram;
     
     void createPrograms();
 
     // * Parameters * //
     
-    const long unsigned int NUM_PARAMS = 3;
+    #define NUM_PARAMS 3
 
     juce::AudioParameterFloat* gainParam;       // amplitude multiplier
     juce::AudioParameterFloat* formant1Param;   // first formant
@@ -99,10 +98,12 @@ private:
 
     template<typename T>
     inline static void castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination);
-  };
+};
 
 
-  namespace ParamID {
+
+namespace ParamID 
+{
     // Defines a model to instantiate ParaterIDs
     #define PARAMETER_ID(str) const juce::ParameterID str(#str, 1);
 
@@ -113,9 +114,4 @@ private:
     
     // Undefines model so it won't be used unproperly outside the namespace
     #undef PARAMETER_ID
-
-
-    extern std::vector<juce::ParameterID> harmonicGains;
-    
-    void populateHarmonicGainsID(size_t size);
 }

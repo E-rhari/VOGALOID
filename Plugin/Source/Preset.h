@@ -17,6 +17,16 @@ struct Preset
     float gain;         // Amplitude multiplier
     float f1;           // First formant
     float f2;           // Second formant
+
+    // allows for simple iteration of parameters
+    float& operator[] (long unsigned int index) {
+        switch(index){
+            case 0:  return gain;
+            case 1:  return f1;
+            case 2:  return f2;
+            default: throw std::out_of_range("Preset: Index out of range.");
+        }
+    }
 };
 
 

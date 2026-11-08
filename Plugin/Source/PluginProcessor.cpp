@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "Debug.h"
 
 
 VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
@@ -98,7 +99,8 @@ bool VocalSynthProcessor::hasEditor() const { return true; }
 
 void VocalSynthProcessor::createPrograms() 
 {
-    presets.emplace_back(Preset("Default", 1.f, -1.f, -1.f));
+    presets.emplace_back(Preset("Default", 1.f, 500.f, 750.f));
+    presets.emplace_back(Preset("/i/", 1.f, 294.f, 2344.f));
 }
 
 int VocalSynthProcessor::getNumPrograms()
@@ -113,17 +115,25 @@ int VocalSynthProcessor::getCurrentProgram()
 
 void VocalSynthProcessor::setCurrentProgram (int index)
 {
-    // Under construction...
+    juce::RangedAudioParameter* params[NUM_PARAMS] = {
+        gainParam,
+        formant1Param,
+        formant2Param
+    };
 
-    // not validanting index because if bad value can
-    // only be provided by the programmer, so it should break
-    currentProgram = index;
+    Preset& preset = presets[(unsigned int)index];
 
+
+    for(long unsigned int i=0; i<NUM_PARAMS; i++)
+        params[i]->setValueNotifyingHost(params[i]->convertTo0to1(preset[i]));
+
+    currentProgram = index; // not validanting index because a bad value can only be 
+                            // provided by the programmer, so it should break
 }
 
 const juce::String VocalSynthProcessor::getProgramName (int index)
 {
-    return {presets[index].name};
+    return {presets[(unsigned int)index].name};
 }
 
 void VocalSynthProcessor::changeProgramName (int index, const juce::String& newName)
