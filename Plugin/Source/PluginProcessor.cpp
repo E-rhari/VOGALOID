@@ -31,18 +31,17 @@ VocalSynthProcessor::~VocalSynthProcessor()
 
 void VocalSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    // to-do!!!
+    // Under construction...
 
-    // Use this method as the place to do any pre-playback
-    // initialisation that you need..
+    synth.allocateResorces(sampleRate, samplesPerBlock);
+    reset();
 }
 
 void VocalSynthProcessor::releaseResources()
 {
-    // to-do!!!
+    // Under construction...
 
-    // When playback stops, you can use this as an opportunity to free up any
-    // spare memory, etc.
+    synth.deallocateResources();
 }
 
 void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -64,6 +63,10 @@ void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
 void VocalSynthProcessor::render(juce::AudioBuffer<float>& buffer, int sampleCount, int bufferOffset)
 {
     // to-do!!!    
+}
+
+void VocalSynthProcessor::reset(){
+    synth.reset();
 }
 
 
@@ -106,10 +109,7 @@ void VocalSynthProcessor::splitBufferByEvents(juce::AudioBuffer<float>& buffer, 
 
 void VocalSynthProcessor::handleMidi(uint8_t data0, uint8_t data1, uint8_t data2)
 {
-    // to-do!!!
-    char s[16];
-    snprintf(s, 16, "%02hhX %02hhX %02hhX", data0, data1, data2);
-    Debug::log(s);
+    synth.handleMidi(data0, data1, data2);
 }
 
 

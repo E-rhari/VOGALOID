@@ -19,6 +19,7 @@
 #include "../JuceLibraryCode/JuceHeader.h"
 
 #include "Preset.h"
+#include "Synth.h"
 
 
 class VocalSynthProcessor  : public juce::AudioProcessor , private juce::ValueTree::Listener
@@ -29,12 +30,15 @@ public:
 
     // * Audio Processing * //
 
+    Synth synth;
+
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     void releaseResources() override;
 
     void render(juce::AudioBuffer<float>& buffer, int sampleCount, int bufferOffset);
-    
+    void reset() override;
+
     // * MIDI * //
     
     bool acceptsMidi() const override;
