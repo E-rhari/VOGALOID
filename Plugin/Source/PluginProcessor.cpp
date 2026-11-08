@@ -8,6 +8,8 @@ VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
                                                 .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                                                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    Debug::log("Hello, world!");
+    
     castParameter(apvts, ParamID::gain, gainParam);
     castParameter(apvts, ParamID::f1,   formant1Param);
     castParameter(apvts, ParamID::f2,   formant2Param);
