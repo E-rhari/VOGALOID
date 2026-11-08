@@ -9,16 +9,30 @@ public:
     Synth();
     ~Synth();
 
+    // * Audio Processing * //
+
+    void render(float** outputBuffers, int sampleCount, float gain);
+    
+    // * MIDI * //
+    
+    void handleMidi(uint8_t data0, uint8_t data1, uint8_t data2);
+    
+    // * Management * //
+    
     void allocateResorces(double sampleRate, int samplesPerBlock);
     void deallocateResources();
     void reset();
-    void render(float** outputBuffers, int sampleCount);
-    void handleMidi(uint8_t data0, uint8_t data1, uint8_t data2);
-
+    
 private:
+
+    // * Audio Processing * //
+
     float sampleRate;
     Voice voice;
 
+    // * MIDI * //
+    
+    float midiNoteToFrequency(int note);
     void noteOn(int note, int velocity);
     void noteOff(int note);
 };

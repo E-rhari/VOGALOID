@@ -12,7 +12,7 @@ public:
     static inline bool active=true;
 
     // Logs into the terminal that's running the host. This signature allows for some output costumization.
-    static void log(const char* string, bool printOrigin=true, bool printTime=true, bool lineBreak=true){
+    static void log(std::string string, bool printOrigin=true, bool printTime=true, bool lineBreak=true){
         if(!active)
             return;
         

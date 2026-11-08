@@ -9,15 +9,18 @@ VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
                                                 .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
     Debug::log("Hello, world!");
-    
+
+    gain = 1;
+
     castParameter(apvts, ParamID::gain, gainParam);
     castParameter(apvts, ParamID::f1,   formant1Param);
     castParameter(apvts, ParamID::f2,   formant2Param);
     
     apvts.state.addListener(this);
-
+    
     createPrograms();
     setCurrentProgram(0);
+    
 }
 
 VocalSynthProcessor::~VocalSynthProcessor()
@@ -62,7 +65,14 @@ void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
 
 void VocalSynthProcessor::render(juce::AudioBuffer<float>& buffer, int sampleCount, int bufferOffset)
 {
-    // to-do!!!    
+    // Under construction...
+    float* outputBuffers[2] = {nullptr, nullptr};
+
+    outputBuffers[0] = buffer.getWritePointer(0) + bufferOffset;
+    if(getTotalNumOutputChannels() > 1)
+        outputBuffers[1] = buffer.getWritePointer(1) + bufferOffset;
+    
+    synth.render(outputBuffers, sampleCount, gain);
 }
 
 void VocalSynthProcessor::reset(){
@@ -115,11 +125,7 @@ void VocalSynthProcessor::handleMidi(uint8_t data0, uint8_t data1, uint8_t data2
 
 // * ------- GUI ------- * //
 
-juce::AudioProcessorEditor* VocalSynthProcessor::createEditor()
-{
-    return new VocalSynthEditor (*this, apvts);
-}
-
+juce::AudioProcessorEditor* VocalSynthProcessor::createEditor() { return new VocalSynthEditor (*this, apvts); }
 bool VocalSynthProcessor::hasEditor() const { return true; }
 
 

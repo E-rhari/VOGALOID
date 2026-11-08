@@ -12,25 +12,32 @@ Synth::~Synth()
     // To-do!!!
 }
 
-void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
+
+// * -- Audio Processing -- * //
+
+void Synth::render(float** outputBuffers, int sampleCount, float gain)
 {
-    sampleRate = static_cast<float>(sampleRate_);
+    // Under construction...
+
+    float* leftBuffer = outputBuffers[0];
+    float* rightBuffer = outputBuffers[1];
+
+    for(int sample = 0; sample < sampleCount; sample++){
+        if(voice.note == -1)
+            continue;
+
+        // double sampleValue = sin(currentAngle) * gain * (voice.velocity/127.f);
+        // double sampleValue = ((rand() % 3) - 1) * gain * (voice.velocity/127.f);
+        double sampleValue = voice.render() * gain;
+
+        leftBuffer[sample] = sampleValue;
+        if(rightBuffer != nullptr)
+            rightBuffer[sample] = sampleValue;
+    }
 }
 
-void Synth::deallocateResources()
-{
-    // do nothing
-}
 
-void Synth::reset()
-{
-    voice.reset();
-}
-
-void Synth::render(float** outputBuffers, int sampleCount)
-{
-    // to-do!!!
-}
+// * --------- MIDI --------- * //
 
 void Synth::handleMidi(uint8_t data0, uint8_t data1, uint8_t data2)
 {
@@ -55,20 +62,50 @@ void Synth::handleMidi(uint8_t data0, uint8_t data1, uint8_t data2)
 }
 
 
+float Synth::midiNoteToFrequency(int note)
+{
+    const float refFreq = 440.f;
+    const int   refNote = 69;
+
+    return refFreq * std::pow(2, (note-refNote)/12.f);   // refFreq * (¹²√2)^(note-refNote). 12TET equal temperament frequency conversion
+}
+
+
 void Synth::noteOn(int note, int velocity)
 {
-    // to-do!!!
-    Debug::log("Note on!");
     voice.note = note;
     voice.velocity = velocity;
+    Debug::log(std::format("Note {} playing at velocity {}", note, velocity));
+
+    voice.osc.amplitude = (velocity / 127.f) * 0.5f;
+    voice.osc.freq = midiNoteToFrequency(note);
+    voice.osc.sampleRate = sampleRate;
+    voice.osc.phaseOffset = 0.f;
+    voice.osc.reset();
 }
 
 void Synth::noteOff(int note)
 {
-    // to-do!!!
-    Debug::log("Note off!");
     if(voice.note == note){
         voice.note = -1;
         voice.velocity = 0;
     }
+}
+
+
+// * ------ Management ------ * //
+
+void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
+{
+    sampleRate = static_cast<float>(sampleRate_);
+}
+
+void Synth::deallocateResources()
+{
+    // do nothing
+}
+
+void Synth::reset()
+{
+    voice.reset();
 }
