@@ -60,6 +60,12 @@ void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         buffer.clear (i, 0, buffer.getNumSamples());
 
     splitBufferByEvents(buffer, midiMessages);
+
+    // Detects change in any of the apvts parameters.
+    // The variable parametersChanged changes trough the event valueTreePropertyChanged, executed in the GUI thread (located at Common.h)
+    bool expected = true;
+    if (parametersChanged.compare_exchange_strong(expected, false)) 
+        updateParam();
 }
 
 
@@ -207,6 +213,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout VocalSynthProcessor::createP
 }
 
 
+void VocalSynthProcessor::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) {
+        parametersChanged.store(true);
+}
+
+
 // Updates parameters according to the apvts values - AUDIO THREAD!!!
 void VocalSynthProcessor::updateParam() {
     smoother.setCurrentAndTargetValue(gainParam->get()); // look into this for the formants!
@@ -228,7 +239,7 @@ void VocalSynthProcessor::setStateInformation (const void* data, int sizeInBytes
 
     if (xml.get() != nullptr && xml->hasTagName(apvts.state.getType())) {
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
-        // parametersChanged.store(true);
+        parametersChanged.store(true);
     }
 }
 

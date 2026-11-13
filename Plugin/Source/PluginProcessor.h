@@ -102,8 +102,8 @@ private:
 
     void updateParam();
 
-    // std::atomic<bool> parametersChanged { false };    
-    // void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override;
+    std::atomic<bool> parametersChanged { false };    
+    void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override;
 
     template<typename T>
     inline static void castParameter(juce::AudioProcessorValueTreeState& apvts, const juce::ParameterID& id, T& destination);
