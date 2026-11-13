@@ -5,30 +5,29 @@
 
 
 #define PI juce::MathConstants<float>::pi
+#define TWO_PI 2*PI
 
 class Oscillator
 {
 public:
     float amplitude;
-    float freq;
-    float sampleRate;
-    float phaseOffset;
-    int sampleIndex;
+    float inc;
+    float phase;
 
 
     void reset()
     {
-        sampleIndex = 0;
+        phase = 0;
     }
     
     
     float nextSample()
     {
-        sampleIndex += 1;
-        float sampleValue = 0;
+        phase += inc;
+        
+        if (phase >= 1.f)
+            phase -= 1.f;
 
-        sampleValue += std::sin(2*PI * sampleIndex * (freq / sampleRate) + phaseOffset);
-
-        return amplitude * sampleValue;
+        return amplitude * sin(TWO_PI*phase);
     }
 };

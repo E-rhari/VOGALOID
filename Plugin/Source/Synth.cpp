@@ -67,7 +67,7 @@ float Synth::midiNoteToFrequency(int note)
     const float refFreq = 440.f;
     const int   refNote = 69;
 
-    return refFreq * std::pow(2, (note-refNote)/12.f);   // refFreq * (¹²√2)^(note-refNote). 12TET equal temperament frequency conversion
+    return refFreq * exp2((note-refNote)/12.f);   // refFreq * (¹²√2)^(note-refNote). 12TET equal temperament frequency conversion
 }
 
 
@@ -75,14 +75,13 @@ void Synth::noteOn(int note, int velocity)
 {
     voice.note = note;
     voice.velocity = velocity;
-    Debug::log(std::format("Note {} playing at velocity {}", note, velocity));
 
     voice.osc.amplitude = (velocity / 127.f) * 0.5f;
-    voice.osc.freq = midiNoteToFrequency(note);
-    voice.osc.sampleRate = sampleRate;
-    voice.osc.phaseOffset = 0.f;
-    voice.osc.reset();
+    voice.osc.inc = midiNoteToFrequency(note) / sampleRate;
+
+    // voice.osc.reset();
 }
+
 
 void Synth::noteOff(int note)
 {
