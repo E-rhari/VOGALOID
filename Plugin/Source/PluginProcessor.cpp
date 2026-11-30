@@ -20,7 +20,6 @@ VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
     
     createPrograms();
     setCurrentProgram(0);
-    
 }
 
 VocalSynthProcessor::~VocalSynthProcessor()
