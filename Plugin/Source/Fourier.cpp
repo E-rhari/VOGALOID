@@ -23,6 +23,15 @@ void Fourier::FFT(complex<float>* inputBuffer, complex<float>* outputBuffer, int
     }
     basicTransform(inputBuffer, outputBuffer, length, -complex<float>(0,1)*float(numbers::pi)/float(length),1);
 }
+
+
+void Fourier::iFFT(complex<float>* inputBuffer, complex<float>* outputBuffer, int length, bool preserveInput=false){
+    basicTransform(inputBuffer, outputBuffer, length, complex<float>(0,1)*float(numbers::pi)/float(length),1);
+    for(int i=0; i<length; i++)
+        outputBuffer[i] /= float(length);
+}
+
+
 void Fourier::basicTransform(complex<float>* inputBuffer, complex<float>* outputBuffer, int length, complex<float> rootExp, int hop=1){
     if(hop == length)
         return;
