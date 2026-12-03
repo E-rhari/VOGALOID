@@ -1,3 +1,6 @@
+/** @brief Plugin's GUI */
+
+
 #pragma once
 
 #include "PluginProcessor.h"

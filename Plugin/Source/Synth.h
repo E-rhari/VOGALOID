@@ -1,3 +1,5 @@
+/** @brief Handles MIDI and processes audio */
+
 #pragma once
 
 #include "../JuceLibraryCode/JuceHeader.h"

@@ -1,6 +1,4 @@
-/** 
- * @brief A very slow ans simple homebrew Fourier Transform class.
- */
+/** @brief A very slow and simple homebrew Fourier Transform class. */
 
 
 #pragma once

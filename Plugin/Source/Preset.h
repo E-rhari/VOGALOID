@@ -1,4 +1,4 @@
-/** @brief Preset.h: Generically defined plugin presets' structs and functions */
+/** @brief Generically defined plugin presets' structs and functions */
 
 #pragma once
 

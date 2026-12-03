@@ -1,3 +1,5 @@
+/** @brief Homebrewed debug functionalities. Mainly logs stuff in the terminal in a pretty and standardize form */
+
 #pragma once
 
 #include "../JuceLibraryCode/JuceHeader.h"

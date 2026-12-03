@@ -1,3 +1,5 @@
+/** @brief Manages the rendering of one musical voice. Useful for polyphonic synths. */
+
 #pragma once
 
 #include "Oscillator.h"
