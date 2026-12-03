@@ -25,6 +25,9 @@ env.bak/
 venv.bak/
 
 
+# Cpp
+Plugin/Source/bin/
+
 # Data
 DataAnalysis/files/audio/Raw/
 
