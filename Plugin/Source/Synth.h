@@ -4,6 +4,7 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 #include "Voice.h"
+#include "FFTProcessor.h"
 
 class Synth
 {
@@ -14,6 +15,7 @@ public:
     // * Audio Processing * //
 
     void render(float** outputBuffers, int sampleCount, float gain);
+    int getLatencyInSamples() { return fft[0].getLatencyInSamples(); };
     
     // * MIDI * //
     
@@ -21,6 +23,7 @@ public:
     
     // * Management * //
     
+    void prepareToPlay();
     void allocateResorces(double sampleRate, int samplesPerBlock);
     void deallocateResources();
     void reset();
@@ -31,6 +34,7 @@ private:
 
     float sampleRate;
     Voice voice;
+    FFTProcessor fft[2];
 
     // * MIDI * //
     

@@ -69,6 +69,8 @@ target_sources(${PROJECT_NAME}
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
 		Source/Synth.cpp
+		Source/Fourier.cpp
+		Source/FFTProcessor.cpp
 )
 
 # Configurações de compilação
@@ -81,11 +83,12 @@ target_compile_definitions(${PROJECT_NAME}
 # Link do plugin com as bibliotecas do JUCE
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
-	# Biblioteca essencial do JUCE
-	juce::juce_audio_utils
+		# Biblioteca essencial do JUCE
+		juce::juce_audio_utils
 
-	# Biblioteca com funções de DSP
-	# juce::juce_dsp             
+		# Biblioteca com funções de DSP
+		juce::juce_dsp    
+		         
     PUBLIC
         # configuracoes de link-time optimization e warnings
         juce::juce_recommended_config_flags

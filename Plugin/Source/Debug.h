@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "../JuceLibraryCode/JuceHeader.h"
+// #include "../JuceLibraryCode/JuceHeader.h"
 #include <stdlib.h>
 #include <chrono>
 #include <ctime>
@@ -32,6 +32,16 @@ public:
 
         if(lineBreak)
             std::cerr << "\n";
+    }
+
+    template <typename T>
+    static void printVec(T* vec, int length)
+    {
+        log("");
+        std::cerr << "[ ";
+        for(int i=0; i<length; i++)
+            std::cerr << vec[i] << ", ";
+        std::cerr << " ] \n";
     }
 
 };

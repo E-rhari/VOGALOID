@@ -34,6 +34,9 @@ VocalSynthProcessor::~VocalSynthProcessor()
 void VocalSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // Under construction...
+    
+    setLatencySamples(synth.getLatencyInSamples());
+    synth.prepareToPlay();
 
     synth.allocateResorces(sampleRate, samplesPerBlock);
     reset();
@@ -46,9 +49,9 @@ void VocalSynthProcessor::releaseResources()
     synth.deallocateResources();
 }
 
-void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
+void VocalSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
-    // to-do!!!
+    // Under construction...
 
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels  = getTotalNumInputChannels();
@@ -71,6 +74,7 @@ void VocalSynthProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
 void VocalSynthProcessor::render(juce::AudioBuffer<float>& buffer, int sampleCount, int bufferOffset)
 {
     // Under construction...
+
     float* outputBuffers[2] = {nullptr, nullptr};
 
     outputBuffers[0] = buffer.getWritePointer(0) + bufferOffset;

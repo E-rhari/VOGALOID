@@ -19,20 +19,19 @@ void Synth::render(float** outputBuffers, int sampleCount, float gain)
 {
     // Under construction...
 
-    float* leftBuffer = outputBuffers[0];
-    float* rightBuffer = outputBuffers[1];
+    float* channelL = outputBuffers[0];
+    float* channelR = outputBuffers[1];
 
     for(int sample = 0; sample < sampleCount; sample++){
         if(voice.note == -1)
             continue;
 
-        // double sampleValue = sin(currentAngle) * gain * (voice.velocity/127.f);
-        // double sampleValue = ((rand() % 3) - 1) * gain * (voice.velocity/127.f);
         double sampleValue = voice.render() * gain;
 
-        leftBuffer[sample] = sampleValue;
-        if(rightBuffer != nullptr)
-            rightBuffer[sample] = sampleValue;
+        channelL[sample] = fft[0].processSample(sampleValue) * gain;
+        if(channelR != nullptr)
+            channelR[sample] = fft[1].processSample(sampleValue) * gain;
+        // Debug::log(std::format("{}", channelL[sample]));
     }
 }
 
@@ -93,6 +92,12 @@ void Synth::noteOff(int note)
 
 
 // * ------ Management ------ * //
+
+void Synth::prepareToPlay() 
+{
+    fft[0].reset();
+    fft[1].reset();
+}
 
 void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
 {

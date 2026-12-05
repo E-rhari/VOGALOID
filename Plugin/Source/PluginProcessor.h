@@ -15,6 +15,7 @@
 
 #include "Preset.h"
 #include "Synth.h"
+#include "Fourier.h"
 
 
 class VocalSynthProcessor  : public juce::AudioProcessor , private juce::ValueTree::Listener
