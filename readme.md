@@ -30,7 +30,8 @@ cmake --build builds -j4
 Alternativamente, se você usa Linux ou Mac, pode executar, no mesmo diretório,
 
 ```shell
-./build.sh
+./build.sh -c   # Primeira vez executando, ou quando quiser um cleanbuilt
+./build.sh      # Próximas vezes executando
 ```
 
 que é um arquivo bash com o extado comando acima.
