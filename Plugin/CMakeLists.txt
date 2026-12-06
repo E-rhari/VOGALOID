@@ -87,8 +87,7 @@ target_link_libraries(${PROJECT_NAME}
 		juce::juce_audio_utils
 
 		# Biblioteca com funções de DSP
-		juce::juce_dsp    
-		         
+		juce::juce_dsp
     PUBLIC
         # configuracoes de link-time optimization e warnings
         juce::juce_recommended_config_flags

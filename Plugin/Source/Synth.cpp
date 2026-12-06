@@ -1,10 +1,10 @@
 #include "Synth.h"
-#include "Debug.h"
 
 
 Synth::Synth()
 {
     sampleRate = 44100.0f;
+    fileManager.openFile("/home/erhari/Desktop/Pastas/python-stuff/VocalSynth/Plugin/Source/Singers/Trumpet/vintage-trumpet-g_G.wav");
 }
 
 Synth::~Synth()
@@ -26,7 +26,8 @@ void Synth::render(float** outputBuffers, int sampleCount, float gain)
         if(voice.note == -1)
             continue;
 
-        double sampleValue = voice.render() * gain;
+        // double sampleValue = voice.render() * gain;
+        double sampleValue = fileManager.getNextSample()[0];
 
         channelL[sample] = fft[0].processSample(sampleValue) * gain;
         if(channelR != nullptr)
@@ -88,6 +89,7 @@ void Synth::noteOff(int note)
         voice.note = -1;
         voice.velocity = 0;
     }
+    fileManager.reset();
 }
 
 

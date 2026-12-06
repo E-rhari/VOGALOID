@@ -3,8 +3,12 @@
 #pragma once
 
 #include "../JuceLibraryCode/JuceHeader.h"
+
 #include "Voice.h"
 #include "FFTProcessor.h"
+#include "Debug.h"
+#include "FileManager.h"
+
 
 class Synth
 {
@@ -35,6 +39,8 @@ private:
     float sampleRate;
     Voice voice;
     FFTProcessor fft[2];
+
+    FileManager fileManager;
 
     // * MIDI * //
     
