@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../JuceLibraryCode/JuceHeader.h"
+#include "Debug.h"
 
 using namespace juce;
 
@@ -56,7 +57,7 @@ private:
 
     AudioFormat* audioFormat;
     AudioFormatManager formatManager;
-    MemoryMappedAudioFormatReader* reader;
+    MemoryMappedAudioFormatReader* reader = nullptr;
 
     int pos = 0;
     std::array<float, 2> sampleBuffer;
