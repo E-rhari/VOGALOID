@@ -81,7 +81,7 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
 
         peakFreqs.push_back(peak);
     }
-    Debug::printVec<float>(peakFreqs.data(), peakFreqs.size());
+    // Debug::printVec<float>(peakFreqs.data(), peakFreqs.size());
 }
 
 

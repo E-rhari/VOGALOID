@@ -22,26 +22,34 @@ public:
             time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
             std::stringstream ss;
             ss << std::put_time(std::localtime(&now), "%X");
-            std::cerr << "[" << ss.str() + "] ";
+            std::cout << "[" << ss.str() + "] ";
         }
 
         if(printOrigin)
-            std::cerr << "VocalSynth: ";
+            std::cout << "VocalSynth: ";
 
-        std::cerr << string;
+        std::cout << string;
 
         if(lineBreak)
-            std::cerr << "\n";
+            std::cout << "\n";
     }
+
+
+    template <typename T>
+    static void log(T var, bool printOrigin=true, bool printTime=true, bool lineBreak=true)
+    {
+        Debug::log(std::format("{}", var), printOrigin, printTime, lineBreak);
+    }
+
 
     template <typename T>
     static void printVec(T* vec, int length)
     {
-        log("", true, true, false);
-        std::cerr << "[ ";
+        Debug::log("", true, true, false);
+        std::cout << "[ ";
         for(int i=0; i<length; i++)
-            std::cerr << vec[i] << ", ";
-        std::cerr << " ] \n";
+            std::cout << vec[i] << ", ";
+        std::cout << " ] \n";
     }
 
 };
