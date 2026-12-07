@@ -37,7 +37,7 @@ private:
     std::array<float, fftSize> inputFifo;
     std::array<float, fftSize> outputFifo;
 
-    std::array<Complexf, fftSize> spectrum;
+    std::array<Complexf, fftSize> spectrumBuff;
 
     std::array<float, fftSize*2> fftData;   /** The return value of the FFT is an array of complex numbers, which, implemented as
                                             *   Complexf (alias for std::complex<float>) is just two floats in sequence: the real

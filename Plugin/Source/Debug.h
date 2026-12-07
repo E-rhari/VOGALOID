@@ -37,7 +37,7 @@ public:
     template <typename T>
     static void printVec(T* vec, int length)
     {
-        log("");
+        log("", true, true, false);
         std::cerr << "[ ";
         for(int i=0; i<length; i++)
             std::cerr << vec[i] << ", ";

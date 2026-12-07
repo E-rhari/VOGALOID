@@ -1,5 +1,3 @@
-#pragma once
-
 #include "FFTProcessor.h"
 #include "Debug.h"
 
@@ -46,7 +44,44 @@ float FFTProcessor::processSample(float sample)
 
 void FFTProcessor::processSpectrum(float* ptr, int numBins)
 {
+    Complexf* spectrum = reinterpret_cast<Complexf*>(ptr);
 
+    float meanAmp = 0;
+    for(int bin=0; bin<numBins;bin++)
+        meanAmp += abs(spectrum[bin]);
+    meanAmp = meanAmp/(float)numBins;
+
+    vector<int> localMaxBins;
+    for(int bin=1; bin<(numBins)/2-1; bin++)
+    {
+        float binAmp = abs(spectrum[bin]);
+
+        if(binAmp < meanAmp)
+            continue;
+
+        if(binAmp>=abs(spectrum[bin-1]) && binAmp>=abs(spectrum[bin+1])
+        && binAmp>=abs(spectrum[bin-2]) && binAmp>=abs(spectrum[bin+2]))
+            localMaxBins.push_back(bin);
+    }
+
+    vector<float> peakFreqs;
+    for(int i=0; i<localMaxBins.size(); i++)
+    {
+        int localMaxBin = localMaxBins[i];
+        int left  = localMaxBin-1;
+        int right = localMaxBin+1;
+
+        float alpha = 20*log10(abs(spectrum[left]));
+        float beta  = 20*log10(abs(spectrum[localMaxBin]));
+        float gamma = 20*log10(abs(spectrum[right]));
+
+        // Findind the peak of a 3rd-order spline (parabola) centered at the localMaxBin
+        float peakDisplacement = ((alpha-gamma)/(alpha-2*beta+gamma))/2;
+        float peak = ((float)localMaxBin+peakDisplacement)*(48000.f/1024.f);
+
+        peakFreqs.push_back(peak);
+    }
+    Debug::printVec<float>(peakFreqs.data(), peakFreqs.size());
 }
 
 
@@ -54,7 +89,7 @@ void FFTProcessor::processFrame()
 {
     const float* inputPtr = inputFifo.data();
     float* fftPtr = fftData.data();
-    Complexf* spectrumPtr = spectrum.data();
+    Complexf* spectrumPtr = spectrumBuff.data();
 
     std::memcpy(fftPtr, inputPtr+pos, (fftSize-pos)*sizeof(float));
     if(pos>0)
