@@ -105,7 +105,8 @@ void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
 {
     sampleRate = static_cast<float>(sampleRate_);
     fileManager.interpolate(sampleRate_);
-    Debug::log<float>(sampleRate_);
+    fft[0].allocateResorces(sampleRate_);
+    fft[1].allocateResorces(sampleRate_);
 }
 
 void Synth::deallocateResources()

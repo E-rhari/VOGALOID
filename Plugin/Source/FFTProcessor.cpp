@@ -2,6 +2,25 @@
 #include "Debug.h"
 
 
+// TAKE IT SOMEWHERE ELSE!!
+float lagrange(float x, float* xs, float* ys, int n)
+{
+    float sum = 0;
+    for(int i=0; i<n; i++)
+    {
+        float prod = 1;
+        for(int j=1; j<n; j++)
+        {
+            if(i==j)
+                continue;
+            prod *= (x-xs[j])/(xs[i]-xs[j]);
+        }
+        sum += ys[i]*prod;
+    }
+    return sum;
+}
+
+
 FFTProcessor::FFTProcessor() :
     fft(fftOrder),
     jucefft(fftOrder),
@@ -52,7 +71,7 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
     meanAmp = meanAmp/(float)numBins;
 
     vector<int> localMaxBins;
-    for(int bin=1; bin<(numBins)/2-1; bin++)
+    for(int bin=1; bin<numBins-1; bin++)
     {
         float binAmp = abs(spectrum[bin]);
 
@@ -75,13 +94,40 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
         float beta  = 20*log10(abs(spectrum[localMaxBin]));
         float gamma = 20*log10(abs(spectrum[right]));
 
-        // Findind the peak of a 3rd-order spline (parabola) centered at the localMaxBin
+        // Findind the peak of a 3rd-order spline (parable) centered at the localMaxBin
         float peakDisplacement = ((alpha-gamma)/(alpha-2*beta+gamma))/2;
-        float peak = ((float)localMaxBin+peakDisplacement)*(48000.f/1024.f);
+        float peak = ((float)localMaxBin+peakDisplacement)*(sampleRate/fftSize);
 
         peakFreqs.push_back(peak);
     }
-    // Debug::printVec<float>(peakFreqs.data(), peakFreqs.size());
+
+    float targetF0 = 440.f;   // temporary
+    float curentF0 = 392.f;   // temporary
+    float freqShift  = targetF0 - curentF0;
+    Debug::log("\n---- Start! ----\n", false, false, true);
+    for(int i=0; i<localMaxBins.size(); i++)
+    {
+        int bin = localMaxBins[i];
+
+        // lagrange polynomial at frequency the new fraquency
+        float targetFreq = peakFreqs[i] + freqShift;
+        int index = (int)(targetFreq/getResolution());
+        array<float, 3> freqs = {(index-1)*(sampleRate/fftSize), 
+                                 (index)*(sampleRate/fftSize), 
+                                 (index+1)*(sampleRate/fftSize)};
+        array<float, 3> amps  = {abs(spectrum[index-1]),
+                                 abs(spectrum[index]),
+                                 abs(spectrum[index+1])};
+        float interpolatedAmp = lagrange(targetFreq, freqs.data(), amps.data(), 3);
+
+        Debug::log(format("Original: {} -- Shifted: {}", peakFreqs[i], targetFreq));
+        Debug::log("Freqs:");
+        Debug::printVec<float>(freqs.data(), 3);
+        Debug::log("Amps:");
+        Debug::printVec<float>(amps.data(), 3);
+        Debug::log(format("{}\n", interpolatedAmp));
+    }
+
 }
 
 
@@ -119,4 +165,10 @@ void FFTProcessor::processFrame()
         outputFifo[i] += fftData[i + fftSize - pos];
     for (int i = 0; i < fftSize - pos; ++i) 
         outputFifo[i + pos] += fftData[i];
+}
+
+
+void FFTProcessor::allocateResorces(float sampleRate_)
+{  
+    sampleRate = sampleRate_;
 }

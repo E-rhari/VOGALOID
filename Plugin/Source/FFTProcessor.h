@@ -17,6 +17,8 @@ public:
     void reset();
     float processSample(float sample);
     void processBlock(float* data, int numSamples);
+    void allocateResorces(float sampleRate);
+    float getResolution() { return sampleRate/(float)fftSize; }
 
 private:
 
@@ -27,6 +29,8 @@ private:
     static constexpr int hopSize = fftSize/overlap; // 256 samples
 
     static constexpr float windowCorrection = 2.0f / 3.0f;
+
+    float sampleRate;
 
     Fourier fft;
     juce::dsp::FFT jucefft;
