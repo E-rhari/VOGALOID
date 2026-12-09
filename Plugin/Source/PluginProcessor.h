@@ -85,15 +85,17 @@ private:
 
     // * Parameters * //
     
-    #define NUM_PARAMS 3
+    #define NUM_PARAMS 4
 
     juce::AudioParameterFloat* gainParam;       // amplitude multiplier
     juce::AudioParameterFloat* formant1Param;   // first formant
     juce::AudioParameterFloat* formant2Param;   // second formant
+    juce::AudioParameterFloat* formant3Param;   // second formant
 
     float gain;
     float formant1;
     float formant2;
+    float formant3;
 
     juce::AudioProcessorValueTreeState apvts {*this, nullptr, "Parameters", createParameterLayout() };
     juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
@@ -120,6 +122,7 @@ namespace ParamID
     PARAMETER_ID(gain)
     PARAMETER_ID(f1)
     PARAMETER_ID(f2)
+    PARAMETER_ID(f3)
     
     // Undefines model so it won't be used unproperly outside the namespace
     #undef PARAMETER_ID
