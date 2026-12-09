@@ -26,11 +26,11 @@ void Synth::render(float** outputBuffers, int sampleCount, float gain)
             continue;
 
         // double sampleValue = voice.render() * gain;
-        double sampleValue = voice.render();
+        double sampleValue = voice.render() * gain;
 
-        channelL[sample] = fft[0].processSample(sampleValue) * gain;
+        channelL[sample] = sampleValue;
         if(channelR != nullptr)
-            channelR[sample] = fft[1].processSample(sampleValue) * gain;
+            channelR[sample] = sampleValue;
         // Debug::log(std::format("{}", channelL[sample]));
     }
 }
@@ -95,16 +95,13 @@ void Synth::noteOff(int note)
 
 void Synth::prepareToPlay() 
 {
-    fft[0].reset();
-    fft[1].reset();
+    // do nothing
 }
 
 void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
 {
     float fs = static_cast<float>(sampleRate_);
     sampleRate = fs;
-    fft[0].allocateResorces(fs);
-    fft[1].allocateResorces(fs);
 }
 
 void Synth::deallocateResources()

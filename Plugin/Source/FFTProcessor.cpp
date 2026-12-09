@@ -22,6 +22,13 @@ void FFTProcessor::reset()
     std::fill(outputFifo.begin(), outputFifo.end(), 0.f);
 }
 
+void FFTProcessor::processBlock(float* data, int numSamples)
+{
+    for (int i = 0; i < numSamples; ++i) {
+        data[i] = processSample(data[i]);
+    }
+}
+
 
 float FFTProcessor::processSample(float sample)
 {
@@ -47,9 +54,9 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
 {
     Complexf* spectrum = reinterpret_cast<Complexf*>(ptr);
 
-    float f1 = 713.f;
-    float f2 = 1366.f;
-    float f3 = 2438.f;
+    // float f1 = 713.f;
+    // float f2 = 1366.f;
+    // float f3 = 2438.f;
 
     for (int i = 0; i < numBins; ++i) {
         float magnitude = std::abs(spectrum[i]);
@@ -61,9 +68,9 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
             magnitude = 0;
         else
         {
-            magnitude *= 1.f + Curves::gaussian(f1, 169, binFreq)*pow(10, 3);
-            magnitude *= 1.f + Curves::gaussian(f2, 169, binFreq)*pow(10, 2.7f);
-            magnitude *= 1.f + Curves::gaussian(f3, 169, binFreq)*pow(10, 2.7f);
+            magnitude *= 1.f + Curves::gaussian(binFreq, f1, 70)*pow(10, 3);
+            magnitude *= 1.f + Curves::gaussian(binFreq, f2, 100)*pow(10, 2.7f);
+            magnitude *= 1.f + Curves::gaussian(binFreq, f3, 100)*pow(10, 2.7f);
             // Debug::log<float>(binFreq);
             // Debug::log<float>(magnitude);
             // Debug::log("");
@@ -118,3 +125,13 @@ void FFTProcessor::allocateResorces(float sampleRate_)
 {  
     sampleRate = sampleRate_;
 }
+
+void FFTProcessor::setFormants(float f1_, float f2_/*=-1*/, float f3_/*=-1*/)
+{
+    if(f1_ > 0)
+        f1 = f1_;
+    if(f2_ > 0)
+        f2 = f2_;
+    if(f3_ > 0)
+        f3 = f3_;
+    }

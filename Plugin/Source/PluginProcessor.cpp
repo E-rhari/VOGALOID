@@ -34,10 +34,15 @@ void VocalSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // Under construction...
     
-    setLatencySamples(synth.getLatencyInSamples());
-    synth.prepareToPlay();
+    setLatencySamples(fft[0].getLatencyInSamples());
 
     synth.allocateResorces(sampleRate, samplesPerBlock);
+    fft[0].allocateResorces(sampleRate);
+    fft[1].allocateResorces(sampleRate);
+    
+    fft[0].reset();
+    fft[1].reset();
+
     reset();
 }
 
@@ -81,6 +86,8 @@ void VocalSynthProcessor::render(juce::AudioBuffer<float>& buffer, int sampleCou
         outputBuffers[1] = buffer.getWritePointer(1) + bufferOffset;
     
     synth.render(outputBuffers, sampleCount, gain);
+    fft[0].processBlock(outputBuffers[0], sampleCount);
+    fft[1].processBlock(outputBuffers[1], sampleCount);
 }
 
 void VocalSynthProcessor::reset(){
@@ -215,18 +222,23 @@ juce::AudioProcessorValueTreeState::ParameterLayout VocalSynthProcessor::createP
 }
 
 
-void VocalSynthProcessor::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) {
+void VocalSynthProcessor::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) 
+{
         parametersChanged.store(true);
 }
 
 
 // Updates parameters according to the apvts values - AUDIO THREAD!!!
-void VocalSynthProcessor::updateParam() {
+void VocalSynthProcessor::updateParam() 
+{
     smoother.setCurrentAndTargetValue(gainParam->get()); // look into this for the formants!
 
     gain = gainParam->get();
     formant1 = formant1Param->get();
     formant2 = formant2Param->get();
+
+    fft[0].setFormants(formant1, formant2);
+    fft[1].setFormants(formant1, formant2);
 }
 
 
