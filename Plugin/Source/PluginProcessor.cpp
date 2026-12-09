@@ -1,6 +1,5 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-#include "Debug.h"
 
 
 VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
