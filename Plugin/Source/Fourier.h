@@ -3,13 +3,14 @@
 
 #pragma once
 
+#include "Mathematics.h"
+
 #include<iostream>
 #include <numbers>
 #include <bits/stdc++.h>
 #include <complex>   
 using namespace std;
 
-#define Complexf complex<float>
 
 
 class Fourier {

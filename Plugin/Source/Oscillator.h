@@ -3,11 +3,9 @@
 #pragma once
 
 #include "../JuceLibraryCode/JuceHeader.h"
-#include "Debug.h"
 
+#include "Mathematics.h"
 
-#define PI juce::MathConstants<float>::pi
-#define TWO_PI 2*PI
 
 class Oscillator
 {

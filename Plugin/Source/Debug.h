@@ -43,13 +43,15 @@ public:
 
 
     template <typename T>
-    static void printVec(T* vec, int length)
+    static void printVec(T* vec, int length, bool printOrigin=true, bool printTime=true, bool lineBreak=true)
     {
-        Debug::log("", true, true, false);
+        Debug::log("", printOrigin, printTime, false);
         std::cout << "[ ";
         for(int i=0; i<length; i++)
             std::cout << vec[i] << ", ";
-        std::cout << " ] \n";
+        std::cout << " ]";
+        if(lineBreak)
+            std::cout << "\n";
     }
 
 };

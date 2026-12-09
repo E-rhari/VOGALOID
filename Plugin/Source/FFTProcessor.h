@@ -5,6 +5,7 @@
 
 #include "../JuceLibraryCode/JuceHeader.h"
 
+#include "Mathematics.h"
 #include "Fourier.h"
 
 
@@ -19,6 +20,7 @@ public:
     void processBlock(float* data, int numSamples);
     void allocateResorces(float sampleRate);
     float getResolution() { return sampleRate/(float)fftSize; }
+    float getBinBand() { return sampleRate/(float)numBins; }
 
 private:
 
