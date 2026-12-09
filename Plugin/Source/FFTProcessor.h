@@ -33,6 +33,7 @@ private:
     static constexpr float windowCorrection = 2.0f / 3.0f;
 
     float sampleRate;
+    int sampleCountInNote;
 
     Fourier fft;
     juce::dsp::FFT jucefft;

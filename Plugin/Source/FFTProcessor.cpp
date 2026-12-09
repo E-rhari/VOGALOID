@@ -2,13 +2,13 @@
 #include "Debug.h"
 
 
-// TAKE IT SOMEWHERE ELSE!!
-float lagrange(float x, float* xs, float* ys, int n)
+// TAKE IT SOMEWHERE ELSE
+Complexf complexLagrange(float x, float* xs, Complexf* ys, int n)
 {
-    float sum = 0;
+    Complexf sum = 0;
     for(int i=0; i<n; i++)
     {
-        float prod = 1;
+        Complexf prod = 1;
         for(int j=1; j<n; j++)
         {
             if(i==j)
@@ -37,6 +37,7 @@ void FFTProcessor::reset()
 {
     count = 0;
     pos = 0;
+    sampleCountInNote = 0;
     std::fill(outputFifo.begin(), outputFifo.end(), 0.f);
 }
 
@@ -54,7 +55,6 @@ float FFTProcessor::processSample(float sample)
     if(count == hopSize){
         count = 0;
         processFrame();
-        // Debug::printVec<float>(outputFifo.data(), outputFifo.size());
     }
 
     return ouputSample;
@@ -63,14 +63,20 @@ float FFTProcessor::processSample(float sample)
 
 void FFTProcessor::processSpectrum(float* ptr, int numBins)
 {
+    sampleCountInNote++;
+
     Complexf* spectrum = reinterpret_cast<Complexf*>(ptr);
 
+    float epslon = 0.1;
     float meanAmp = 0;
     for(int bin=0; bin<numBins;bin++)
         meanAmp += abs(spectrum[bin]);
     meanAmp = meanAmp/(float)numBins;
 
+    // Find the bins that are local maximuns and their band limits
     vector<int> localMaxBins;
+    vector<array<int,2>> peakBand;
+
     for(int bin=1; bin<numBins-1; bin++)
     {
         float binAmp = abs(spectrum[bin]);
@@ -78,11 +84,33 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
         if(binAmp < meanAmp)
             continue;
 
-        if(binAmp>=abs(spectrum[bin-1]) && binAmp>=abs(spectrum[bin+1])
-        && binAmp>=abs(spectrum[bin-2]) && binAmp>=abs(spectrum[bin+2]))
-            localMaxBins.push_back(bin);
+        if(binAmp<abs(spectrum[bin-1]) || binAmp<abs(spectrum[bin+1]))
+            continue;
+
+        localMaxBins.push_back(bin);
+        peakBand.push_back({-1,1});
+
+        for(int j=2; bin-j>=0; j++)
+        {
+            if(abs(spectrum[bin-j+1])<abs(spectrum[bin-j]) 
+            && abs(abs(spectrum[bin-j+1])-abs(spectrum[bin-j])) > epslon)
+            {
+                peakBand.back()[0] = -(j-1);
+                break;
+            }
+        }
+        for(int j=2; bin+j<numBins; j++)
+        {
+            if(abs(spectrum[bin+j-1])<abs(spectrum[bin+j])
+            && abs(abs(spectrum[bin+j-1])-abs(spectrum[bin+j])) > epslon)
+            {
+                peakBand.back()[1] = j-1;
+                break;
+            }
+        }
     }
 
+    // Calculate the frequencies of the peaks for each local maximum bin
     vector<float> peakFreqs;
     for(int i=0; i<localMaxBins.size(); i++)
     {
@@ -101,33 +129,62 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
         peakFreqs.push_back(peak);
     }
 
-    float targetF0 = 440.f;   // temporary
-    float curentF0 = 392.f;   // temporary
-    float freqShift  = targetF0 - curentF0;
-    Debug::log("\n---- Start! ----\n", false, false, true);
+    // Shift the peaks and its regions to match the new frequency
+    const float targetF0  = 880.f;   // temporary
+    const float currentF0 = 392.f;   // temporary
+    const float transpRatio = targetF0/currentF0;
+    const float f0Shift  = targetF0 - currentF0;
+    const float index2Freq = (sampleRate/fftSize);
+    Complexf* specCopy = (Complexf*)malloc(numBins*sizeof(Complexf));
+    copy(spectrum, spectrum+numBins, specCopy);
+
     for(int i=0; i<localMaxBins.size(); i++)
+        for(int j=peakBand[i][0]; j<=peakBand[i][1]; j++)
+            spectrum[localMaxBins[i]+j] = 0;
+
+    for(int i=1; i<numBins-1; i++)
     {
-        int bin = localMaxBins[i];
+        float freq = i*index2Freq;
+        float freqShift  = (freq/currentF0)*f0Shift;
+        float targetFreq = freq+freqShift;
 
-        // lagrange polynomial at frequency the new fraquency
-        float targetFreq = peakFreqs[i] + freqShift;
-        int index = (int)(targetFreq/getResolution());
-        array<float, 3> freqs = {(index-1)*(sampleRate/fftSize), 
-                                 (index)*(sampleRate/fftSize), 
-                                 (index+1)*(sampleRate/fftSize)};
-        array<float, 3> amps  = {abs(spectrum[index-1]),
-                                 abs(spectrum[index]),
-                                 abs(spectrum[index+1])};
-        float interpolatedAmp = lagrange(targetFreq, freqs.data(), amps.data(), 3);
+        float freqs[3]   = {targetFreq-index2Freq,  targetFreq,     targetFreq+index2Freq};
+        Complexf vals[3] = {specCopy[i-1],          specCopy[i],    specCopy[i+1]};
 
-        Debug::log(format("Original: {} -- Shifted: {}", peakFreqs[i], targetFreq));
-        Debug::log("Freqs:");
-        Debug::printVec<float>(freqs.data(), 3);
-        Debug::log("Amps:");
-        Debug::printVec<float>(amps.data(), 3);
-        Debug::log(format("{}\n", interpolatedAmp));
+        int index = (int)(targetFreq/index2Freq);
+        if(index < 0 || index >= numBins)
+            continue;
+
+        spectrum[index] = complexLagrange(floor(targetFreq/index2Freq)*index2Freq, freqs, vals, 3); 
     }
+    // for(int i=0; i<localMaxBins.size(); i++)
+    // {
+    //     float freqShift  = (peakFreqs[i]/currentF0)*f0Shift;
+    //     float targetFreq = peakFreqs[i] + freqShift;
 
+    //     for(int j=peakBand[i][0]; j<=peakBand[i][1]; j++)
+    //     {
+    //         int index = (int)(targetFreq/index2Freq)+j;
+    //         int indexFreq = index*index2Freq;
+            
+    //         if(index < 0 || index >= numBins)
+    //             continue;
+
+    //         array<float, 3>    freqs = {((targetFreq/index2Freq)+j-1)*index2Freq, 
+    //                                     ((targetFreq/index2Freq)+j)*index2Freq, 
+    //                                     ((targetFreq/index2Freq)+j+1)*index2Freq};
+    //         array<Complexf, 3> vals  = {(specCopy[localMaxBins[i]-2+j]),
+    //                                     (specCopy[localMaxBins[i]-1+j]),
+    //                                     (specCopy[localMaxBins[i]+j])};
+                                    
+    //         Complexf shiftedVal = complexLagrange(indexFreq, freqs.data(), vals.data(), 3);
+    //         float deltaPhase = 2*PI*indexFreq*(transpRatio-1)*(sampleCountInNote/sampleRate);
+
+    //         spectrum[index] += shiftedVal;
+    //         spectrum[index] += polar(0.f, deltaPhase);
+    //     }
+    // }
+    free(specCopy);
 }
 
 
