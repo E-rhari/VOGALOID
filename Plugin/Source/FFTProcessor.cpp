@@ -54,10 +54,6 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
 {
     Complexf* spectrum = reinterpret_cast<Complexf*>(ptr);
 
-    // float f1 = 713.f;
-    // float f2 = 1366.f;
-    // float f3 = 2438.f;
-
     for (int i = 0; i < numBins; ++i) {
         float magnitude = std::abs(spectrum[i]);
         float phase = std::arg(spectrum[i]);
@@ -71,9 +67,10 @@ void FFTProcessor::processSpectrum(float* ptr, int numBins)
             magnitude *= 1.f + Curves::gaussian(binFreq, f1, 70)*pow(10, 3);
             magnitude *= 1.f + Curves::gaussian(binFreq, f2, 100)*pow(10, 2.7f);
             magnitude *= 1.f + Curves::gaussian(binFreq, f3, 100)*pow(10, 2.7f);
-            // Debug::log<float>(binFreq);
-            // Debug::log<float>(magnitude);
-            // Debug::log("");
+            
+            // magnitude *= 0.5f + Curves::invertedCusp(binFreq, f1, 150);
+            // magnitude *= 0.5f + Curves::invertedCusp(binFreq, f2, 250);
+            // magnitude *= 0.5f + Curves::invertedCusp(binFreq, f3, 500);
         }
 
         if(isnan(magnitude) || magnitude < 0)

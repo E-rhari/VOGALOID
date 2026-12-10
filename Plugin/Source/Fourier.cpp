@@ -63,9 +63,7 @@ void Fourier::iFFTReal(Complexf* inputBuffer, float* outputBuffer, bool preserve
     for(int i=0; i<length; i++)
         outputCopy[i] = {outputBuffer[i],  0};
 
-    // length /= 2;    // Half of the spectrum already contains all the frequencies for real valued signals 
     iFFT(inputBuffer, outputCopy, preserveInput);
-    // length *= 2;
 
     for(int i=0; i<length; i++)
         outputBuffer[i] = outputCopy[i].real();
