@@ -46,6 +46,8 @@ Coloca no seu DAW (Digital Audio Workstation) preferido and e use! Também é po
 - JUDE, Gretchen. [**How Vocaloid Works**](https://link.springer.com/book/10.1007/978-3-031-92727-0). Cham: Springer Nature Switzerland, 2025.
 - HOLLEMANS, Matthijs. [**Code Your Own Synth Plug-Ins With C++ and JUCE**](https://leanpub.com/synth-plugin). Leanpub, 2022.
 - B.P. LATHI. **Sinais e Sistemas Lineares - 2.ed**. [S.l.]: Bookman, 2006.
+- STRANG, Gilbert. **Linear Algebra and Learning from Data**. [S.l.]: Wellesley-Cambridge Press, 2019.
+- STRANG, Gilbert. **Linear algebra and its applications**. Delhi: Cengage Learning, , Cop, 2017.
 
 ### Blogs
 - MCFEE, Brian. [**Digital Signals Theory**](https://brianmcfee.net/dstbook-site/content/intro.html). Acesso em: 16 dez.. 2026.
