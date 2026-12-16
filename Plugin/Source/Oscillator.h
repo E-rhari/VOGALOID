@@ -28,6 +28,6 @@ public:
         if (phase >= 1.f)
             phase -= 1.f;
 
-        return amplitude * sin(TWO_PI*phase);
+        return amplitude *( 2.0f * phase - 1.0f);
     }
 };

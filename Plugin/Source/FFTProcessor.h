@@ -14,15 +14,35 @@ class FFTProcessor
 public:
 
     FFTProcessor();
-    int getLatencyInSamples() const{ return 0; };
-    void reset();
+
+    // * Audio Processing * //
+
     float processSample(float sample);
     void processBlock(float* data, int numSamples);
-    void allocateResorces(float sampleRate);
-    float getResolution() { return sampleRate/(float)fftSize; }
     float getBinBand() { return sampleRate/(float)numBins; }
 
+    // * Management * //
+    
+    void allocateResorces(float sampleRate);
+    float getResolution() { return sampleRate/(float)fftSize; }
+    int getLatencyInSamples() const{ return 0; };
+    void reset();
+
+    // * Parameters * //
+
+    void setFormants(float f1_, float f2_=-1, float f3_=-1);
+
+
+
 private:
+
+    // * Parameters * //
+
+    float f1 = 713.f;   // First formant frequency
+    float f2 = 1366.f;   // Second formant frequency
+    float f3 = 2438.f;   // Third formant frequency
+
+    // * Audio Processing * //
 
     static constexpr int fftOrder = 10;
     static constexpr int fftSize = 1 << fftOrder;   // 1024 samples
@@ -45,10 +65,11 @@ private:
 
     std::array<Complexf, fftSize> spectrumBuff;
 
-    std::array<float, fftSize*2> fftData;   /** The return value of the FFT is an array of complex numbers, which, implemented as
-                                            *   Complexf (alias for std::complex<float>) is just two floats in sequence: the real
-                                            *   and imaginary part. We will do an reinterpret cast when that happens, so the size
-                                            *   should be doubled! */
+    std::array<float, fftSize*2> fftData;   // The return value of the FFT is an array of complex numbers, which, implemented as
+                                            //   Complexf (alias for std::complex<float>) is just two floats in sequence: the real
+                                            //   and imaginary part. We will do an reinterpret cast when that happens, so the size
+                                            //   should be doubled!
+
 
     void processFrame();
     void processSpectrum(float* ptr, int numBins);

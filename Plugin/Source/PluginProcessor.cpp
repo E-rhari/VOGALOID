@@ -1,6 +1,5 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-#include "Debug.h"
 
 
 VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
@@ -15,6 +14,7 @@ VocalSynthProcessor::VocalSynthProcessor() : AudioProcessor (BusesProperties()
     castParameter(apvts, ParamID::gain, gainParam);
     castParameter(apvts, ParamID::f1,   formant1Param);
     castParameter(apvts, ParamID::f2,   formant2Param);
+    castParameter(apvts, ParamID::f3,   formant3Param);
     
     apvts.state.addListener(this);
     
@@ -35,10 +35,15 @@ void VocalSynthProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // Under construction...
     
-    setLatencySamples(synth.getLatencyInSamples());
-    synth.prepareToPlay();
+    setLatencySamples(fft[0].getLatencyInSamples());
 
     synth.allocateResorces(sampleRate, samplesPerBlock);
+    fft[0].allocateResorces(sampleRate);
+    fft[1].allocateResorces(sampleRate);
+    
+    fft[0].reset();
+    fft[1].reset();
+
     reset();
 }
 
@@ -82,6 +87,8 @@ void VocalSynthProcessor::render(juce::AudioBuffer<float>& buffer, int sampleCou
         outputBuffers[1] = buffer.getWritePointer(1) + bufferOffset;
     
     synth.render(outputBuffers, sampleCount, gain);
+    fft[0].processBlock(outputBuffers[0], sampleCount);
+    fft[1].processBlock(outputBuffers[1], sampleCount);
 }
 
 void VocalSynthProcessor::reset(){
@@ -143,8 +150,34 @@ bool VocalSynthProcessor::hasEditor() const { return true; }
 
 void VocalSynthProcessor::createPrograms() 
 {
-    presets.emplace_back(Preset("Default", 1.f, 500.f, 750.f));
-    presets.emplace_back(Preset("/i/", 1.f, 294.f, 2344.f));
+    presets.emplace_back(Preset("Default", 1.f, 500.f, 750.f, 2000.f));
+    presets.emplace_back(Preset("/a/", 1.f, 713.f, 1366.f, 2436.f)); 
+    presets.emplace_back(Preset("/ã/", 1.f, 510.f, 1235.f, 2337.f));
+    presets.emplace_back(Preset("/e/", 1.f, 403.f, 2084.f, 2808.f));
+    presets.emplace_back(Preset("/ε/", 1.f, 525.f, 2264.f, 3192.f));
+    presets.emplace_back(Preset("/ẽ/", 1.f, 510.f, 2200.f, 3569.f));
+    presets.emplace_back(Preset("/i/", 1.f, 294.f, 2344.f, 2915.f));
+    presets.emplace_back(Preset("/ĩ/", 1.f, 351.f, 2337.f, 3569.f));
+    presets.emplace_back(Preset("/o/", 1.f, 426.f, 864.f, 2229.f));
+    presets.emplace_back(Preset("/ɔ/", 1.f, 539.f, 858.f, 2366.f));
+    presets.emplace_back(Preset("/õ2/", 1.f, 486.f, 987.f, 2362.f));
+    presets.emplace_back(Preset("/u/", 1.f, 293.f, 713.f, 2357.f));
+    presets.emplace_back(Preset("/ũ/", 1.f, 318.f, 900.f, 2371.f));
+    
+    // presets.emplace_back(Preset("/a2/", 1.f, 626.f, 1326.f, 2339.f)); 
+    // presets.emplace_back(Preset("/ã2/", 1.f, 556.f, 1434.f, 2381.f));
+    // presets.emplace_back(Preset("/ε2/", 1.f, 501.f, 1893.f, 2546.f));
+    // presets.emplace_back(Preset("/ĩ2/", 1.f, 294.f, 2344.f, 3013.f));
+    // presets.emplace_back(Preset("/ɔ2/", 1.f, 531.f, 994.f, 2295.f));
+    // presets.emplace_back(Preset("/u2/", 1.f, 315.f, 678.f, 2357.f));
+    
+    // presets.emplace_back(Preset("/e/", 1.f, 336.f, 2003.f, 2830.f));
+    // presets.emplace_back(Preset("/i/", 1.f, 249.f, 2148.f, 3308.f));
+    // presets.emplace_back(Preset("/o/", 1.f, 365.f, 597.f, 2438.f));
+    // presets.emplace_back(Preset("/õ/", 1.f, 510.f, 2438.f, 2975.f));
+    // presets.emplace_back(Preset("/ũ/", 1.f, 235.f, 2192.f, 2699.f));
+
+
 }
 
 int VocalSynthProcessor::getNumPrograms()
@@ -162,7 +195,8 @@ void VocalSynthProcessor::setCurrentProgram (int index)
     juce::RangedAudioParameter* params[NUM_PARAMS] = {
         gainParam,
         formant1Param,
-        formant2Param
+        formant2Param,
+        formant3Param
     };
 
     Preset& preset = presets[(unsigned int)index];
@@ -211,23 +245,35 @@ juce::AudioProcessorValueTreeState::ParameterLayout VocalSynthProcessor::createP
         juce::NormalisableRange(250.f, 2500.f), // probably should take a look into this range
         750.0f  //random value
     ));
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        ParamID::f3,
+        "Formant 3",
+        juce::NormalisableRange(250.f, 2500.f), // probably should take a look into this range
+        2000.0f  //random value
+    ));
 
     return layout;
 }
 
 
-void VocalSynthProcessor::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) {
+void VocalSynthProcessor::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) 
+{
         parametersChanged.store(true);
 }
 
 
 // Updates parameters according to the apvts values - AUDIO THREAD!!!
-void VocalSynthProcessor::updateParam() {
+void VocalSynthProcessor::updateParam() 
+{
     smoother.setCurrentAndTargetValue(gainParam->get()); // look into this for the formants!
 
     gain = gainParam->get();
     formant1 = formant1Param->get();
     formant2 = formant2Param->get();
+    formant3 = formant2Param->get();
+
+    fft[0].setFormants(formant1, formant2, formant3);
+    fft[1].setFormants(formant1, formant2, formant3);
 }
 
 

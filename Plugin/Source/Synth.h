@@ -7,7 +7,6 @@
 #include "Voice.h"
 #include "FFTProcessor.h"
 #include "Debug.h"
-#include "FileManager.h"
 
 
 class Synth
@@ -19,7 +18,6 @@ public:
     // * Audio Processing * //
 
     void render(float** outputBuffers, int sampleCount, float gain);
-    int getLatencyInSamples() { return fft[0].getLatencyInSamples(); };
     
     // * MIDI * //
     
@@ -38,9 +36,6 @@ private:
 
     float sampleRate;
     Voice voice;
-    FFTProcessor fft[2];
-
-    FileManager fileManager;
 
     // * MIDI * //
     

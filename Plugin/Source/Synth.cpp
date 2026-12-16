@@ -4,7 +4,6 @@
 Synth::Synth()
 {
     sampleRate = 44100.0f; // Will probably change when the plugin starts executing
-    fileManager.openFile("/home/erhari/Desktop/Pastas/python-stuff/VocalSynth/Plugin/Source/Singers/Trumpet/vintage-trumpet-g_G.wav");
 }
 
 Synth::~Synth()
@@ -27,11 +26,11 @@ void Synth::render(float** outputBuffers, int sampleCount, float gain)
             continue;
 
         // double sampleValue = voice.render() * gain;
-        double sampleValue = fileManager.getNextSample();
+        double sampleValue = voice.render() * gain;
 
-        channelL[sample] = fft[0].processSample(sampleValue) * gain;
+        channelL[sample] = sampleValue;
         if(channelR != nullptr)
-            channelR[sample] = fft[1].processSample(sampleValue) * gain;
+            channelR[sample] = sampleValue;
         // Debug::log(std::format("{}", channelL[sample]));
     }
 }
@@ -89,7 +88,6 @@ void Synth::noteOff(int note)
         voice.note = -1;
         voice.velocity = 0;
     }
-    fileManager.reset();
 }
 
 
@@ -97,16 +95,13 @@ void Synth::noteOff(int note)
 
 void Synth::prepareToPlay() 
 {
-    fft[0].reset();
-    fft[1].reset();
+    // do nothing
 }
 
 void Synth::allocateResorces(double sampleRate_, int /*samplesPerBlock*/)
 {
-    sampleRate = static_cast<float>(sampleRate_);
-    fileManager.interpolate(sampleRate_);
-    fft[0].allocateResorces(sampleRate_);
-    fft[1].allocateResorces(sampleRate_);
+    float fs = static_cast<float>(sampleRate_);
+    sampleRate = fs;
 }
 
 void Synth::deallocateResources()

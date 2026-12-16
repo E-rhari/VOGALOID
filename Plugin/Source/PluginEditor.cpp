@@ -12,14 +12,17 @@ VocalSynthEditor::VocalSynthEditor (VocalSynthProcessor& processor_, juce::Audio
     addAndMakeVisible(gainSlider);
     addAndMakeVisible(formant1Slider);
     addAndMakeVisible(formant2Slider);
+    addAndMakeVisible(formant3Slider);
 
     gainSlider.setRange(50, 5000);
     formant1Slider.setRange(250, 2500);
     formant2Slider.setRange(250, 2500);
+    formant3Slider.setRange(250, 2500);
 
     gainAttachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::gain.getParamID(), gainSlider));
     formant1Attachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::f1.getParamID(), formant1Slider));
     formant2Attachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::f2.getParamID(), formant2Slider));
+    formant3Attachment.reset(new juce::AudioProcessorValueTreeState::SliderAttachment(apvts, ParamID::f3.getParamID(), formant3Slider));
 }
 
 VocalSynthEditor::~VocalSynthEditor()
@@ -42,5 +45,6 @@ void VocalSynthEditor::resized()
     gainSlider.setBounds(border, 140, windowWidth - 2*border, 20);
     formant1Slider.setBounds(border, 180, windowWidth - 2*border, 20);
     formant2Slider.setBounds(border, 220, windowWidth - 2*border, 20);
+    formant3Slider.setBounds(border, 260, windowWidth - 2*border, 20);
 
 }
