@@ -4,8 +4,6 @@ Projeto para o trabalho final de Computação Científica e Análise de Dados de
 
 Este é um sintetizador vocal simples.
 
-Esse projeto é dividido em duas partes: uma análise de dados (`DataAnalysis`) desenvolvida em Python e um plugin de áudio (`Plugin`) desenvolvido em JUCE.
-
 
 ## Dependências
 ### JUCE
@@ -44,6 +42,17 @@ Coloca no seu DAW (Digital Audio Workstation) preferido and e use! Também é po
 
 
 ## Referências
-- JUDE, Gretchen. [How Vocaloid Works](https://link.springer.com/book/10.1007/978-3-031-92727-0). Cham: Springer Nature Switzerland, 2025.
-- KENMOCHI, Hideki. [Singing synthesis as a new musical instrument](https://ieeexplore.ieee.org/document/6289138). In: IEEE, mar. 2012.
-- JACOBI, I. [On variation and change in diphthongs and long vowels of spoken Dutch](https://dare.uva.nl/id/39bfa671-db0f-4725-959e-83b8bec183ad). 
+### Livros
+- JUDE, Gretchen. [**How Vocaloid Works**](https://link.springer.com/book/10.1007/978-3-031-92727-0). Cham: Springer Nature Switzerland, 2025.
+- HOLLEMANS, Matthijs. [**Code Your Own Synth Plug-Ins With C++ and JUCE**](https://leanpub.com/synth-plugin). Leanpub, 2022.
+- B.P. LATHI. **Sinais e Sistemas Lineares - 2.ed**. [S.l.]: Bookman, 2006.
+
+### Blogs
+- MCFEE, Brian. [**Digital Signals Theory**](https://brianmcfee.net/dstbook-site/content/intro.html). Acesso em: 16 dez.. 2026.
+- HOLLEMANS, Matthijs. [**FFT Processing in JUCE**](https://audiodev.blog/fft-processing/). Acesso em: 16 dez.. 2026.
+
+
+### Artigos
+- FAILS, Willis. [**An Acoustic Overview of Portuguese Vowels**](https://scholarsarchive.byu.edu/cgi/viewcontent.cgi?article=1117&context=dlls).
+- KENMOCHI, Hideki. [**Singing synthesis as a new musical instrument**](https://ieeexplore.ieee.org/document/6289138). In: IEEE, mar. 2012.
+- JACOBI, I. [**On variation and change in diphthongs and long vowels of spoken Dutch**](https://dare.uva.nl/id/39bfa671-db0f-4725-959e-83b8bec183ad). 
