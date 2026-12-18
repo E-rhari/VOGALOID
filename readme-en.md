@@ -58,5 +58,3 @@ Load it into your preferred DAW (Digital Audio Workstation) and start using it! 
 
 ### Repositories
 - CARIOLA, Pietro; ESPADOTO, Mateus. [**Repository for JUCE projects**](https://github.com/pietrocariola/juce).
-Enviar feedback
-Pressione a tecla Tab para ver as ações
